@@ -1,0 +1,3 @@
+-- fearless admin ™
+
+loadstring(game:HttpGet("https://flowauth.net/v1/loaders/fearlessadmin.lua"))()
