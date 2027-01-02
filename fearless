@@ -1,3 +1,11 @@
 -- fearless admin ™
+-- https://discord.gg/87FQZgWHQQ
+-- developer discord: @fxrlx
+-- YouTube: @fxrlxxx
+-- All credits goes to : @fxrlx on discord
 
-loadstring(game:HttpGet("https://flowauth.net/v1/loaders/fearlessadmin.lua"))()
+-- Note : This script has no ads based key system it has a single key which you can find in our Discord Server.
+
+-- Main Loader
+loadstring(game:HttpGet("https://flowauth.net/v1/loaders/notch.lua"))()
+loadstring(game:HttpGet("https://flowauth.net/v1/loaders/fearless-admin.lua"))()
