@@ -1,11 +1,53 @@
 -- fearless admin ™
 -- https://discord.gg/87FQZgWHQQ
--- developer discord: @fxrlx
+-- Developer discord: @fxrlx
 -- YouTube: @fxrlxxx
 -- All credits goes to : @fxrlx on discord
 
 -- Note : This script has no ads based key system it has a single key which you can find in our Discord Server.
+-- Script may take some time to load ,Please be patient.
 
--- Main Loader
+
+
+
+
+
+
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local TextLabel = Instance.new("TextLabel")
+local UICorner = Instance.new("UICorner")
+
+ScreenGui.Name = "LoadingScreen"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 250, 0, 65)
+Frame.Position = UDim2.new(0.5, -125, 0.5, -32)
+Frame.BackgroundColor3 = Color3.fromRGB(18, 12, 30)
+Frame.BorderSizePixel = 0
+
+UICorner.Parent = Frame
+UICorner.CornerRadius = UDim.new(0, 8)
+
+TextLabel.Parent = Frame
+TextLabel.Size = UDim2.new(1, -15, 1, -10)
+TextLabel.Position = UDim2.new(0, 7, 0, 5)
+TextLabel.BackgroundTransparency = 1
+TextLabel.Text = "Please wait...\nScript may take some time to load."
+TextLabel.TextColor3 = Color3.fromRGB(220, 210, 240)
+TextLabel.TextSize = 13
+TextLabel.Font = Enum.Font.GothamMedium
+TextLabel.TextWrapped = true
+
+task.wait(10)
+
+ScreenGui:Destroy()
+
+
+
+
+-- Main Loaders
 loadstring(game:HttpGet("https://flowauth.net/v1/loaders/notch.lua"))()
 loadstring(game:HttpGet("https://flowauth.net/v1/loaders/fearless-admin.lua"))()
