@@ -13,41 +13,171 @@
 
 
 
-local ScreenGui = Instance.new("ScreenGui")
-local Frame = Instance.new("Frame")
-local TextLabel = Instance.new("TextLabel")
-local UICorner = Instance.new("UICorner")
-
-ScreenGui.Name = "LoadingScreen"
-ScreenGui.Parent = game:GetService("CoreGui")
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-Frame.Parent = ScreenGui
-Frame.Size = UDim2.new(0, 250, 0, 65)
-Frame.Position = UDim2.new(0.5, -125, 0.5, -32)
-Frame.BackgroundColor3 = Color3.fromRGB(18, 12, 30)
-Frame.BorderSizePixel = 0
-
-UICorner.Parent = Frame
-UICorner.CornerRadius = UDim.new(0, 8)
-
-TextLabel.Parent = Frame
-TextLabel.Size = UDim2.new(1, -15, 1, -10)
-TextLabel.Position = UDim2.new(0, 7, 0, 5)
-TextLabel.BackgroundTransparency = 1
-TextLabel.Text = "Please wait...\nScript may take some time to load."
-TextLabel.TextColor3 = Color3.fromRGB(220, 210, 240)
-TextLabel.TextSize = 13
-TextLabel.Font = Enum.Font.GothamMedium
-TextLabel.TextWrapped = true
-
-task.wait(10)
-
-ScreenGui:Destroy()
+-- Main Loader
 
 
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+
+local LOGO_ID = 134303375197498
+
+local old = CoreGui:FindFirstChild("FearlessLoading")
+if old then old:Destroy() end
+
+local function create(class, props)
+    local obj = Instance.new(class)
+    local parent = props.Parent
+    props.Parent = nil
+    for key, value in pairs(props) do
+        obj[key] = value
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local ScreenGui = create("ScreenGui", {
+    Name = "FearlessLoading",
+    IgnoreGuiInset = true,
+    ResetOnSpawn = false,
+    DisplayOrder = 999,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    Parent = CoreGui,
+})
+
+local WHITE = Color3.new(1, 1, 1)
+local ACCENT = Color3.fromRGB(180, 135, 255)
+
+local function round(obj, radius)
+    create("UICorner", {CornerRadius = radius or UDim.new(1, 0), Parent = obj})
+end
+
+local Card = create("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(320, 92),
+    BackgroundColor3 = WHITE,
+    BorderSizePixel = 0,
+    Parent = ScreenGui,
+})
+round(Card, UDim.new(0, 18))
+create("UIGradient", {
+    Rotation = 35,
+    Color = ColorSequence.new(Color3.fromRGB(34, 23, 56), Color3.fromRGB(12, 9, 20)),
+    Parent = Card,
+})
+local Border = create("UIStroke", {Color = WHITE, Thickness = 1.2, Parent = Card})
+local BorderShine = create("UIGradient", {
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 44, 90)),
+        ColorSequenceKeypoint.new(0.5, ACCENT),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 44, 90)),
+    }),
+    Parent = Border,
+})
+
+local function circle(size, props)
+    props.AnchorPoint = Vector2.new(0.5, 0.5)
+    props.Position = UDim2.fromOffset(46, 46)
+    props.Size = UDim2.fromOffset(size, size)
+    props.BorderSizePixel = 0
+    props.Parent = Card
+    local obj = create(props.Image and "ImageLabel" or "Frame", props)
+    round(obj)
+    return obj
+end
 
 
--- Main Loaders
-loadstring(game:HttpGet("https://flowauth.net/v1/loaders/notch.lua"))()
-loadstring(game:HttpGet("https://flowauth.net/v1/loaders/fearless-admin.lua"))()
+circle(48, {
+    Image = "rbxthumb://type=Asset&id=" .. LOGO_ID .. "&w=150&h=150",
+    ScaleType = Enum.ScaleType.Crop,
+    BackgroundColor3 = Color3.fromRGB(24, 16, 40),
+})
+
+
+local Track = circle(60, {BackgroundTransparency = 1})
+create("UIStroke", {Color = ACCENT, Thickness = 2, Transparency = 0.85, Parent = Track})
+
+local Arc = circle(60, {BackgroundTransparency = 1})
+local ArcStroke = create("UIStroke", {Color = ACCENT, Thickness = 2.5, Parent = Arc})
+local ArcFade = create("UIGradient", {
+    Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.35, 0.2),
+        NumberSequenceKeypoint.new(0.65, 1),
+        NumberSequenceKeypoint.new(1, 1),
+    }),
+    Parent = ArcStroke,
+})
+
+local function text(y, height, size, font, color, value)
+    return create("TextLabel", {
+        Position = UDim2.fromOffset(92, y),
+        Size = UDim2.new(1, -104, 0, height),
+        BackgroundTransparency = 1,
+        Text = value,
+        TextColor3 = color,
+        TextSize = size,
+        Font = font,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Parent = Card,
+    })
+end
+
+text(18, 18, 15, Enum.Font.GothamBold, Color3.fromRGB(242, 236, 255), "FEARLESS ADMIN")
+local Live = text(39, 16, 12, Enum.Font.GothamMedium, ACCENT, "Initializing script")
+text(57, 14, 10, Enum.Font.Gotham, Color3.fromRGB(145, 134, 168), "Please wait, this may take a moment")
+
+local Scale = create("UIScale", {Scale = 0.9, Parent = Card})
+TweenService:Create(Scale, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {Scale = 1}):Play()
+
+local RunService = game:GetService("RunService")
+local started = os.clock()
+local connections = {}
+
+table.insert(connections, RunService.RenderStepped:Connect(function()
+    local t = os.clock() - started
+    ArcFade.Rotation = (t * 260) % 360
+    BorderShine.Rotation = (t * 70) % 360
+    Live.Text = "Initializing script" .. string.rep(".", math.floor(t * 3) % 4)
+end))
+
+local closed = false
+local function close()
+    if closed then return end
+    closed = true
+    for _, connection in ipairs(connections) do
+        connection:Disconnect()
+    end
+    ScreenGui:Destroy()
+end
+
+local function watch(container)
+    if not container then return end
+    table.insert(connections, container.ChildAdded:Connect(function(child)
+        if child:IsA("ScreenGui") and child ~= ScreenGui then
+            close()
+        end
+    end))
+end
+
+watch(CoreGui)
+watch(game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui"))
+if gethui and gethui() ~= CoreGui then
+    watch(gethui())
+end
+
+task.delay(45, close)
+
+local function load(url)
+    local ok, err = pcall(function()
+        loadstring(game:HttpGet(url))()
+    end)
+    if not ok then
+        warn("Loader failed (" .. url .. "): " .. tostring(err))
+    end
+end
+
+task.wait(0.1)
+load("https://flowauth.net/v1/loaders/notch.lua")
+close()
+load("https://flowauth.net/v1/loaders/fearless-admin.lua")
